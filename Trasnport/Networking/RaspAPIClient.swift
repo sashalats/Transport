@@ -171,8 +171,6 @@ actor RaspAPIClient {
         lang: String? = nil,
         format: String? = "json"
     ) async throws -> AllStationsResponse {
-        // Здесь можем обойтись без сгенерённого клиента и оставить проверенный URLSession-хак,
-        // если генератор всё ещё путается на text/html; charset=utf-8
         var components = URLComponents(string: "https://api.rasp.yandex.net/v3.0/stations_list/")!
         var items: [URLQueryItem] = [
             URLQueryItem(name: "apikey", value: apikey)
