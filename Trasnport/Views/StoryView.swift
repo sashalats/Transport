@@ -30,8 +30,3 @@ struct StoryView: View {
         
     }
 }
-
-#Preview {
-    StoryView(story: .story2)
-}
-

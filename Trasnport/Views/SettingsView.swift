@@ -1,8 +1,12 @@
 import SwiftUI
 
 struct SettingsView: View {
-    
+    @StateObject var viewModel: SettingsViewModel
     @AppStorage("isDarkMode") private var isDarkMode = false
+    
+    init(viewModel: SettingsViewModel) {
+        _viewModel = StateObject(wrappedValue: viewModel)
+    }
     
     var body: some View {
         ZStack {
@@ -34,11 +38,19 @@ struct SettingsView: View {
                 
                 Spacer()
                 
-                Text("Приложение использует API «Яндекс.Расписания»\nВерсия 1.0 (beta)")
-                    .multilineTextAlignment(.center)
-                    .lineSpacing(16)
-                    .font(.custom("SFPro-Regular", size: 12))
-                    .foregroundStyle(Color("dayOrNightColor"))
+                if !viewModel.copyrightText.isEmpty {
+                    Text(viewModel.copyrightText + "\nВерсия 1.0 (beta)")
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(16)
+                        .font(.custom("SFPro-Regular", size: 12))
+                        .foregroundStyle(Color("dayOrNightColor"))
+                } else {
+                    Text("Приложение использует API «Яндекс.Расписания»\nВерсия 1.0 (beta)")
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(16)
+                        .font(.custom("SFPro-Regular", size: 12))
+                        .foregroundStyle(Color("dayOrNightColor"))
+                }
                 
                 Divider()
                     .frame(height: 3)
@@ -46,10 +58,9 @@ struct SettingsView: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 24)
+            .task {
+                await viewModel.fetchCopyright()
+            }
         }
     }
-}
-
-#Preview {
-    SettingsView()
 }
