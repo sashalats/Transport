@@ -8,6 +8,8 @@ final class NavigationCoordinator: ObservableObject {
     @Published var selectedStationTo: String = ""
     @Published var timeFilters: Set<TimePeriod> = []
     @Published var showTransfers: Bool? = nil
+    @Published var fromStationCode: String = ""
+    @Published var toStationCode: String = ""
     
     var isFiltersValid: Bool {
         !timeFilters.isEmpty && showTransfers != nil

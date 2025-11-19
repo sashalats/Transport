@@ -2,21 +2,19 @@ import SwiftUI
 
 struct TicketListView: View {
     @ObservedObject var coordinator: NavigationCoordinator
+    @StateObject var viewModel: TicketListViewModel
     @Environment(\.dismiss) var dismiss
-    
-    let tickets: [TicketModel] = [
-        .init(operatorName: "РЖД", date: "14 января", departure: "22:30", arrival: "08:15", duration: "20 часов", withTransfer: true, operatorLogo: "RJDImage", note: "С пересадкой в Костроме"),
-        .init(operatorName: "ФГК", date: "15 января", departure: "01:15", arrival: "09:00", duration: "9 часов", withTransfer: false, operatorLogo: "FGKImage", note: nil),
-        .init(operatorName: "Урал логистика", date: "16 января", departure: "12:30", arrival: "21:00", duration: "9 часов", withTransfer: false, operatorLogo: "URALImage", note: nil),
-        .init(operatorName: "РЖД", date: "17 января", departure: "22:30", arrival: "08:15", duration: "20 часов", withTransfer: true, operatorLogo: "RJDImage", note: "С пересадкой в Костроме"),
-        .init(operatorName: "РЖД", date: "17 января", departure: "22:30", arrival: "08:15", duration: "20 часов", withTransfer: false, operatorLogo: "RJDImage", note: nil),
-        .init(operatorName: "РЖД", date: "17 января", departure: "22:30", arrival: "08:15", duration: "20 часов", withTransfer: false, operatorLogo: "RJDImage", note: nil),
-        .init(operatorName: "РЖД", date: "17 января", departure: "22:30", arrival: "08:15", duration: "20 часов", withTransfer: false, operatorLogo: "RJDImage", note: nil)
-    ]
-    
-    
+
+    init(
+        coordinator: NavigationCoordinator,
+        viewModel: TicketListViewModel
+    ) {
+        self.coordinator = coordinator
+        self._viewModel = StateObject(wrappedValue: viewModel)
+    }
+
     var filteredTickets: [TicketModel] {
-        tickets.filter { ticket in
+        viewModel.tickets.filter { ticket in
             if let show = coordinator.showTransfers, show != ticket.withTransfer { return false }
 
             if !coordinator.timeFilters.isEmpty {
@@ -94,6 +92,9 @@ struct TicketListView: View {
             }
             .padding(.horizontal, 16)
             .navigationBarBackButtonHidden(true)
+            .task {
+                await viewModel.loadTickets()
+            }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(action: { dismiss() }) {
@@ -106,4 +107,3 @@ struct TicketListView: View {
         }
     }
 }
-

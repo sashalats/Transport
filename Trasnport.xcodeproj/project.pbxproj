@@ -35,7 +35,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		8B1451BD2EA8F81700A77077 /* Exceptions for "Trasnport" folder in "Trasnport" target */ = {
+		8BA2CCBC2ECBC0000056CBB2 /* Exceptions for "Trasnport" folder in "Trasnport" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -45,14 +45,6 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		8B44A4CA2E9D289E00A0697A /* Trasnport */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				8B1451BD2EA8F81700A77077 /* Exceptions for "Trasnport" folder in "Trasnport" target */,
-			);
-			path = Trasnport;
-			sourceTree = "<group>";
-		};
 		8B44A4D82E9D289F00A0697A /* TrasnportTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = TrasnportTests;
@@ -61,6 +53,14 @@
 		8B44A4E22E9D289F00A0697A /* TrasnportUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = TrasnportUITests;
+			sourceTree = "<group>";
+		};
+		8BA2CC892ECBC0000056CBB2 /* Trasnport */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				8BA2CCBC2ECBC0000056CBB2 /* Exceptions for "Trasnport" folder in "Trasnport" target */,
+			);
+			path = Trasnport;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -95,7 +95,7 @@
 		8B44A4BF2E9D289E00A0697A = {
 			isa = PBXGroup;
 			children = (
-				8B44A4CA2E9D289E00A0697A /* Trasnport */,
+				8BA2CC892ECBC0000056CBB2 /* Trasnport */,
 				8B44A4D82E9D289F00A0697A /* TrasnportTests */,
 				8B44A4E22E9D289F00A0697A /* TrasnportUITests */,
 				8B44A4C92E9D289E00A0697A /* Products */,
@@ -129,7 +129,7 @@
 				8B44A5002E9D2B6C00A0697A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				8B44A4CA2E9D289E00A0697A /* Trasnport */,
+				8BA2CC892ECBC0000056CBB2 /* Trasnport */,
 			);
 			name = Trasnport;
 			packageProductDependencies = (
@@ -451,6 +451,7 @@
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -485,6 +486,7 @@
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};

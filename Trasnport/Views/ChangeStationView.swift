@@ -1,23 +1,34 @@
 import SwiftUI
 
 struct ChangeStationView: View {
-    @State private var searchText = ""
-    @Environment(\.dismiss) var dismiss
     @ObservedObject var coordinator: NavigationCoordinator
+    @StateObject var viewModel: StationSelectionViewModel
     let city: String
     let fromField: Bool
     
-    let stations = [
-        "Киевский вокзал", "Курский вокзал", "Ярославский вокзал",
-        "Белорусский вокзал", "Савеловский вокзал", "Ленинградский вокзал"
-    ]
-    
-    var filteredItems: [String] {
+    var filteredItems: [StationModel] {
         if searchText.isEmpty {
-            return stations
+            return viewModel.allStations
         } else {
-            return stations.filter { $0.localizedCaseInsensitiveContains(searchText) }
+            return viewModel.allStations.filter {
+                $0.title.localizedCaseInsensitiveContains(searchText)
+            }
         }
+    }
+    
+    @State private var searchText = ""
+    @Environment(\.dismiss) var dismiss
+    
+    init(
+        coordinator: NavigationCoordinator,
+        viewModel: StationSelectionViewModel,
+        city: String,
+        fromField: Bool
+    ) {
+        self.coordinator = coordinator
+        self._viewModel = StateObject(wrappedValue: viewModel)
+        self.city = city
+        self.fromField = fromField
     }
     
     var body: some View {
@@ -28,29 +39,40 @@ struct ChangeStationView: View {
                 
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(alignment: .leading) {
-                        if filteredItems.isEmpty {
+                        if viewModel.isLoading {
                             VStack {
-                                Text("Станция не найдена")
+                                ProgressView()
+                                    .progressViewStyle(.circular)
+                                Text("Загружаем станции...")
                                     .font(.custom("SFPro-Bold", size: 24))
                                     .foregroundStyle(Color("dayOrNightColor"))
                                     .multilineTextAlignment(.center)
                                     .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 176)
                             }
+                            .padding(.vertical, 176)
+                        } else if filteredItems.isEmpty {
+                            Text("Нет станций для этого города")
+                                .font(.custom("SFPro-Bold", size: 24))
+                                .foregroundStyle(Color("dayOrNightColor"))
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 176)
                         } else {
-                            ForEach(filteredItems, id: \.self) { item in
+                            ForEach(filteredItems, id: \.id) { station in
                                 Button(action: {
                                     if fromField {
                                         coordinator.selectedCityFrom = city
-                                        coordinator.selectedStationFrom = item
+                                        coordinator.selectedStationFrom = station.title   // для UI
+                                        coordinator.fromStationCode = station.id          // для API
                                     } else {
                                         coordinator.selectedCityTo = city
-                                        coordinator.selectedStationTo = item
+                                        coordinator.selectedStationTo = station.title     // для UI
+                                        coordinator.toStationCode = station.id            // для API
                                     }
                                     coordinator.path = NavigationPath()
                                 }) {
                                     HStack {
-                                        Text("\(item)")
+                                        Text(station.title)
                                             .font(.custom("SFPro-Regular", size: 17))
                                             .foregroundStyle(Color("dayOrNightColor"))
                                         
@@ -70,6 +92,9 @@ struct ChangeStationView: View {
                     .padding(.horizontal, 16)
                 }
             }
+            .task {
+                await viewModel.loadStations()
+            }
             .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -87,13 +112,4 @@ struct ChangeStationView: View {
             }
         }
     }
-}
-
-
-#Preview {
-    ChangeStationView(
-        coordinator: NavigationCoordinator(),
-        city: "Москва",
-        fromField: true
-    )
 }

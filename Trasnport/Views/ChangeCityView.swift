@@ -4,16 +4,26 @@ struct ChangeCityView: View {
     @State private var searchText = ""
     @Environment(\.dismiss) var dismiss
     @ObservedObject var coordinator: NavigationCoordinator
+    @StateObject var viewModel: CitySelectionViewModel
     let fromField: Bool
     
-    let cities = ["Москва", "Санкт-Петербург", "Сочи", "Горный воздух", "Краснодар", "Казань", "Омск"]
-    
     var filteredItems: [String] {
+        let cities = viewModel.allCities
         if searchText.isEmpty {
             return cities
         } else {
             return cities.filter { $0.localizedCaseInsensitiveContains(searchText) }
         }
+    }
+    
+    init(
+        coordinator: NavigationCoordinator,
+        viewModel: CitySelectionViewModel,
+        fromField: Bool
+    ) {
+        self.coordinator = coordinator
+        self._viewModel = StateObject(wrappedValue: viewModel)
+        self.fromField = fromField
     }
     
     var body: some View {
@@ -24,15 +34,24 @@ struct ChangeCityView: View {
                 
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(alignment: .leading) {
-                        if filteredItems.isEmpty {
+                        if viewModel.isLoading {
                             VStack {
-                                Text("Город не найден")
+                                ProgressView()
+                                    .progressViewStyle(.circular)
+                                Text("Загружаем города...")
                                     .font(.custom("SFPro-Bold", size: 24))
                                     .foregroundStyle(Color("dayOrNightColor"))
                                     .multilineTextAlignment(.center)
                                     .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 176)
                             }
+                            .padding(.vertical, 176)
+                        } else if filteredItems.isEmpty {
+                            Text("Нет доступных городов")
+                                .font(.custom("SFPro-Bold", size: 24))
+                                .foregroundStyle(Color("dayOrNightColor"))
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 176)
                         } else {
                             ForEach(filteredItems, id: \.self) { item in
                                 Button(action: {
@@ -65,6 +84,9 @@ struct ChangeCityView: View {
                     }
                 }
                 .padding(.horizontal, 16)
+                .task {
+                    await viewModel.loadCities()
+                }
             }
             .navigationBarBackButtonHidden(true)
             .toolbar {
@@ -85,8 +107,3 @@ struct ChangeCityView: View {
         }
     }
 }
-
-#Preview {
-    ChangeCityView(coordinator: NavigationCoordinator(), fromField: true)
-}
-

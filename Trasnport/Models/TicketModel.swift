@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct TicketModel: Hashable, Identifiable {
+struct TicketModel: Hashable, Identifiable, Sendable {
     let id = UUID()
     let operatorName: String
     let date: String

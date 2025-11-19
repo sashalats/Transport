@@ -70,6 +70,8 @@ struct MainView: View {
                                         .padding(.vertical, 14)
                                         .padding(.horizontal, 16)
                                         .frame(maxWidth: .infinity, alignment: .leading)
+                                        .lineLimit(1)
+                                        .truncationMode(.tail)
                                 }
 
                                 NavigationLink(value: EnumAppRoute.cityPicker(fromField: false)) {
@@ -81,6 +83,8 @@ struct MainView: View {
                                         .padding(.vertical, 14)
                                         .padding(.horizontal, 16)
                                         .frame(maxWidth: .infinity, alignment: .leading)
+                                        .lineLimit(1)
+                                        .truncationMode(.tail)
                                 }
                             }
                             .background(
